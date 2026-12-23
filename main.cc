@@ -1,9 +1,9 @@
 // OpenUtilsMCP - Public Domain (Unlicense / CC0)
-// Single-file MCP server over cpp-httplib exposing each executable in
+// MCP server over tiny_http.hh exposing each executable in
 // ~/.local/share/openutilsmcp/utils (with `-d` support) as its own MCP tool,
 // passing `arguments.args` directly as argv and capturing stdout via pipes.
 
-#include "httplib.h"
+#include "tiny_http.hh"
 
 #include <algorithm>
 #include <array>
@@ -553,9 +553,9 @@ int main(int argc, char** argv) {
         fs::create_directories(dir, ec);
     }
 
-    httplib::Server svr;
+    tiny_http::Server svr;
 
-    auto apply_cors = [](const httplib::Request& req, httplib::Response& res) {
+    auto apply_cors = [](const tiny_http::Request& req, tiny_http::Response& res) {
         std::string origin = req.has_header("Origin") ? req.get_header_value("Origin") : "*";
         res.set_header("Access-Control-Allow-Origin", origin.empty() ? "*" : origin);
         res.set_header("Vary", "Origin");
@@ -572,25 +572,25 @@ int main(int argc, char** argv) {
         }
     };
 
-    svr.Options(R"(.*)", [&apply_cors](const httplib::Request& req, httplib::Response& res) {
+    svr.Options(R"(.*)", [&apply_cors](const tiny_http::Request& req, tiny_http::Response& res) {
         apply_cors(req, res);
         res.status = 204;
     });
 
-    svr.Get("/", [&apply_cors](const httplib::Request& req, httplib::Response& res) {
+    svr.Get("/", [&apply_cors](const tiny_http::Request& req, tiny_http::Response& res) {
         apply_cors(req, res);
         res.set_content("{\"status\":\"ok\",\"server\":\"OpenUtilsMCP\",\"endpoint\":\"/mcp\"}",
                         "application/json");
     });
 
-    svr.Get("/mcp", [&apply_cors](const httplib::Request& req, httplib::Response& res) {
+    svr.Get("/mcp", [&apply_cors](const tiny_http::Request& req, tiny_http::Response& res) {
         apply_cors(req, res);
         res.status = 405;
         res.set_header("Allow", "POST, OPTIONS");
         res.set_content("Use POST for MCP JSON-RPC requests", "text/plain");
     });
 
-    svr.Post("/mcp", [&dir, &apply_cors](const httplib::Request& req, httplib::Response& res) {
+    svr.Post("/mcp", [&dir, &apply_cors](const tiny_http::Request& req, tiny_http::Response& res) {
         apply_cors(req, res);
 
         JsonParser parser(req.body);
