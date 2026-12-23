@@ -54,7 +54,7 @@ int main(){
     std::cout << "\n\n";
     color::print ("Step 2> Creating the actual MCP Server...\n", color::green);
     if (show_commands){
-        std::cout << color::blink << " -> ";
+        std::cout << color::yellow << " -> ";
         color::print("g++ main.cc -o openutilsmcp -O2 -Wall\n", color::bright_magenta);
     }
     std::cout << std::flush;
@@ -69,7 +69,7 @@ int main(){
     std::cout << "\n\n";
     color::print ("Step 3> Creating the Utilities directory...\n", color::green);
     if (show_commands){
-        std::cout << color::blink << " -> ";
+        std::cout << color::yellow << " -> ";
         color::print("mkdir -p ~/.local/share/openutilsmcp/utils 2>/dev/null\n", color::bright_magenta);
     }
     std::cout << std::flush;
@@ -83,7 +83,7 @@ int main(){
     std::cout << "\n\n";
     color::print ("Step 3> Creating the Workspace directory...\n", color::green);
     if (show_commands){
-        std::cout << color::blink << " -> ";
+        std::cout << color::yellow << " -> ";
         color::print("mkdir -p ~/.local/share/openutilsmcp/workspace 2>/dev/null\n", color::bright_magenta);
     }
     std::cout << std::flush;
@@ -119,7 +119,7 @@ int main(){
 
                     color::print("  Creating the " + actual_file_name + " utility...\n", color::green);
                     if (show_commands){
-                        std::cout << color::blink << "   -> ";
+                        std::cout << color::yellow << "   -> ";
                         color::print("g++ utils/" + actual_file_name + ".cc -o ~/.local/share/openutilsmcp/utils/" + actual_file_name + " -O2 -Wall\n", color::bright_magenta);
                     }
                     std::cout << std::flush;
@@ -141,7 +141,7 @@ int main(){
 
     color::print("Step 5> Installing the mcp server.\nThis may ask you for your sudo's password.\nPlease provide the sudo's password if asked because this needs moving the mcp server's binary to /usr/local/bin.\nThis is completely safe as long as you have the server downloaded from the official sources.\n", color::green);
     if (show_commands){
-        std::cout << color::blink << "   -> ";
+        std::cout << color::yellow << "   -> ";
         color::print("sudo mv openutilsmcp /usr/local/bin\n", color::bright_magenta);
                     
     }
