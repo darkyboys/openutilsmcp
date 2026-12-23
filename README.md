@@ -1,8 +1,8 @@
 # OpenUtilsMCP
 
-**OpenUtilsMCP** is a lightweight, public-domain MCP (Model Context Protocol) server written in C++ using `cpp-httplib` (`httplib.h`). Instead of forcing models to fight brittle custom string-quoting DSLs, it discovers executables in `~/.local/share/openutilsmcp/utils/`, advertises each valid utility as its own MCP tool, passes `arguments.args` directly to `argv`, and returns piped `stdout`/`stderr`.
+**OpenUtilsMCP** is a lightweight, zero-dependency, public-domain MCP (Model Context Protocol) server written in C++17 using a custom POSIX HTTP/1.1 header (`tiny_http.hh`). Instead of forcing models to fight brittle custom string-quoting DSLs, it discovers executables in `~/.local/share/openutilsmcp/utils/`, advertises each valid utility as its own MCP tool, passes `arguments.args` directly to `argv`, and returns piped `stdout`/`stderr`.
 
-> **License:** Public domain under **CC0-V1-Universal** (CC0 1.0 Universal). The entire project—server, built-in utilities, installer, and protocol specification—is dedicated to the public domain.
+> **License:** Public domain under **CC0-V1-Universal** (CC0 1.0 Universal). The entire project—server, `tiny_http.hh`, built-in utilities, installer, and protocol specification—is dedicated to the public domain.
 
 ---
 
@@ -12,8 +12,9 @@ Most MCP integrations couple tool definitions tightly to one SDK or language run
 
 1. **Tool-per-utility MCP surface:** Any executable in `~/.local/share/openutilsmcp/utils/` that answers `-d` with a non-empty description (exit code `0`) becomes a first-class MCP tool with typed `args: string[]`.
 2. **Zero shell-quoting fragility:** Arguments are passed as discrete `argv` elements via `fork`/`execv`, avoiding AI hallucinations around nested quotes and backslashes.
-3. **Language-agnostic utilities:** Utilities do **not** have to be C++. Any executable (Rust, Go, Python, shell, compiled C++) is valid as long as it supports `-d` and reads CLI arguments.
-4. **Swappable server implementations:** Because the wire contract is just JSON-RPC 2.0 over HTTP (`/mcp`) plus the `~/.local/share/openutilsmcp/utils/` `-d` convention, third parties can write alternative servers—and if a community build has bugs, users can fall back to the official `OpenUtilsMCP` binary without rewriting their utilities.
+3. **Zero external HTTP dependencies:** Uses `tiny_http.hh` (POSIX sockets, `Content-Length` + chunked decoding, `SIGPIPE` ignored, single-pass CORS and Private Network Access headers) instead of `httplib.h`.
+4. **Language-agnostic utilities:** Utilities do **not** have to be C++. Any executable (Rust, Go, Python, shell, compiled C++) is valid as long as it supports `-d` and reads CLI arguments.
+5. **Swappable server implementations:** Because the wire contract is just JSON-RPC 2.0 over HTTP (`/mcp`) plus the `~/.local/share/openutilsmcp/utils/` `-d` convention, third parties can write alternative servers—and if a community build has bugs, users can fall back to the official `OpenUtilsMCP` binary without rewriting their utilities.
 
 ---
 
@@ -35,7 +36,7 @@ Alternatively, download a source archive from the repository releases/code menu 
 
 ### Recommended: Interactive CLI Installer
 
-For most users and power users, `interactive-installer.cc` is the friendliest setup path (prompts for live command output, builds `openutilsmcp`, creates directories, optionally builds `utils/*.cc`, and installs to `/usr/local/bin`):
+For most users and power users, `interactive-installer.cc` is the friendliest setup path (prompts for live command output, builds `openutilsmcp` with `-std=c++17 -O2 -Wall -pthread`, creates directories, optionally builds `utils/*.cc`, and installs to `/usr/local/bin`):
 
 ```bash
 # Via Make
@@ -50,7 +51,7 @@ chmod +x install.sh
 ### Developer Build (`Makefile`)
 
 ```bash
-make            # builds ./openutilsmcp
+make            # builds ./openutilsmcp (requires tiny_http.hh + -pthread)
 make utils      # builds utilities in utils/
 make install    # moves openutilsmcp to /usr/local/bin, creates dirs, moves built utils
 make run        # builds and runs ./openutilsmcp
@@ -76,6 +77,7 @@ Both remove `/usr/local/bin/openutilsmcp` and `~/.local/share/openutilsmcp/` (in
 
 | Path | Purpose |
 | --- | --- |
+| `tiny_http.hh` | Custom C++17 POSIX HTTP/1.1 server header used by `main.cc`. |
 | `~/.local/share/openutilsmcp/utils/` | Drop-in utility executables (auto-discovered on `tools/list` / `tools/call`). |
 | `~/.local/share/openutilsmcp/workspace/` | Sandboxed workspace used by the optional built-in utilities. |
 | `/usr/local/bin/openutilsmcp` | Installed server binary (created by `make install` or interactive installer). |
