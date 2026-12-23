@@ -96,12 +96,11 @@ All built-in utilities are **optional** and **Linux-only**. You can skip them an
 | `write_file.cc` | `write_file` | Writes/overwrites a file inside the workspace sandbox. |
 | `list_workspace.cc` | `list_workspace` | Lists files/folders with relative paths and sizes. |
 | `delete.cc` | `delete` | Removes a sandboxed file or folder (supports `-r` / `--recursive`). |
-| `clean_workspace.cc` | `clean_workspace` | Clears workspace contents (destructive). |
+| `clean_workspace.cc` | `clean_workspace` | Clears workspace contents via `sandboxed_fs.hh` descriptor traversal (destructive). |
 
 ### Notes on Current Built-ins
 
-* `read_file.cc` uses `sandboxed_fs::read_file_sandboxed()` with `HOME` / `getpwuid` resolution and `stderr` diagnostics.
-* `clean_workspace.cc` remains a lightweight workspace wiper using `std::system` and `~/` expansion rather than `sandboxed_fs.hh`.
+* All built-in workspace utilities (`create.cc`, `read_file.cc`, `write_file.cc`, `list_workspace.cc`, `delete.cc`, and `clean_workspace.cc`) resolve the workspace via `HOME` / `getpwuid` and confine operations through `sandboxed_fs.hh` with `stderr` diagnostics.
 * `make install` uses `-mv` with `2>/dev/null` when moving `utils/*` binaries; missing optional binaries are ignored, and third-party utilities are not guaranteed to honor the workspace sandbox.
 
 ---
